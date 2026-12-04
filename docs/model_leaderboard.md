@@ -6,6 +6,7 @@ A challenger is promoted only if it beats the champion's validation RMSE.
 
 | Ver | Trained | Model | RMSE | MAE | R² | Result |
 |---:|---|---|---:|---:|---:|---|
+| 91 | 2026-12-04T03:24 | XGBoost | 19.687 | 12.804 | 0.85 | rejected |
 | 90 | 2026-12-03T00:47 | XGBoost | 19.687 | 12.804 | 0.85 | rejected |
 | 89 | 2026-12-01T19:40 | XGBoost | 19.687 | 12.804 | 0.85 | rejected |
 | 88 | 2026-11-30T11:59 | XGBoost | 19.687 | 12.804 | 0.85 | rejected |
