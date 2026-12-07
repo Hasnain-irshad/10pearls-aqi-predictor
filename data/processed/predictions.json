@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T11:29:32",
+  "generated_at": "2026-12-07T11:52:27",
   "cities": {
     "Lahore": {
       "province": "Punjab",
@@ -9872,37 +9872,37 @@
       "hourly": [
         {
           "datetime": "2026-12-07T17:00:00",
-          "aqi": 74,
-          "lower": 68,
-          "upper": 80,
+          "aqi": 73,
+          "lower": 67,
+          "upper": 79,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-07T18:00:00",
-          "aqi": 80,
-          "lower": 73,
-          "upper": 86,
-          "category": "Moderate"
-        },
-        {
-          "datetime": "2026-12-07T19:00:00",
-          "aqi": 77,
-          "lower": 68,
+          "aqi": 78,
+          "lower": 71,
           "upper": 84,
           "category": "Moderate"
         },
         {
+          "datetime": "2026-12-07T19:00:00",
+          "aqi": 76,
+          "lower": 67,
+          "upper": 83,
+          "category": "Moderate"
+        },
+        {
           "datetime": "2026-12-07T20:00:00",
-          "aqi": 75,
-          "lower": 66,
+          "aqi": 74,
+          "lower": 65,
           "upper": 81,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-07T21:00:00",
-          "aqi": 73,
-          "lower": 62,
-          "upper": 83,
+          "aqi": 71,
+          "lower": 60,
+          "upper": 82,
           "category": "Moderate"
         },
         {
@@ -9991,16 +9991,16 @@
         },
         {
           "datetime": "2026-12-08T10:00:00",
-          "aqi": 76,
-          "lower": 60,
-          "upper": 93,
+          "aqi": 75,
+          "lower": 59,
+          "upper": 92,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T11:00:00",
-          "aqi": 75,
-          "lower": 51,
-          "upper": 101,
+          "aqi": 74,
+          "lower": 50,
+          "upper": 100,
           "category": "Moderate"
         },
         {
@@ -10012,9 +10012,9 @@
         },
         {
           "datetime": "2026-12-08T13:00:00",
-          "aqi": 73,
-          "lower": 49,
-          "upper": 99,
+          "aqi": 74,
+          "lower": 50,
+          "upper": 100,
           "category": "Moderate"
         },
         {
@@ -10026,7 +10026,7 @@
         },
         {
           "datetime": "2026-12-08T15:00:00",
-          "aqi": 74,
+          "aqi": 75,
           "lower": 51,
           "upper": 101,
           "category": "Moderate"
@@ -10040,16 +10040,16 @@
         },
         {
           "datetime": "2026-12-08T17:00:00",
-          "aqi": 84,
-          "lower": 60,
-          "upper": 110,
+          "aqi": 85,
+          "lower": 61,
+          "upper": 111,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T18:00:00",
-          "aqi": 81,
-          "lower": 57,
-          "upper": 107,
+          "aqi": 84,
+          "lower": 60,
+          "upper": 110,
           "category": "Moderate"
         },
         {
@@ -10063,7 +10063,7 @@
           "datetime": "2026-12-08T20:00:00",
           "aqi": 79,
           "lower": 55,
-          "upper": 105,
+          "upper": 106,
           "category": "Moderate"
         },
         {
@@ -10378,9 +10378,9 @@
       "daily": [
         {
           "date": "2026-12-07",
-          "aqi": 75,
-          "lower": 66,
-          "upper": 83,
+          "aqi": 74,
+          "lower": 65,
+          "upper": 82,
           "category": "Moderate"
         },
         {
@@ -10459,23 +10459,23 @@
         },
         {
           "datetime": "2026-12-07T18:00:00",
-          "aqi": 81,
-          "lower": 74,
-          "upper": 87,
-          "category": "Moderate"
-        },
-        {
-          "datetime": "2026-12-07T19:00:00",
-          "aqi": 78,
-          "lower": 70,
+          "aqi": 79,
+          "lower": 72,
           "upper": 85,
           "category": "Moderate"
         },
         {
+          "datetime": "2026-12-07T19:00:00",
+          "aqi": 77,
+          "lower": 68,
+          "upper": 83,
+          "category": "Moderate"
+        },
+        {
           "datetime": "2026-12-07T20:00:00",
-          "aqi": 71,
-          "lower": 62,
-          "upper": 77,
+          "aqi": 70,
+          "lower": 61,
+          "upper": 76,
           "category": "Moderate"
         },
         {
@@ -10487,7 +10487,7 @@
         },
         {
           "datetime": "2026-12-07T22:00:00",
-          "aqi": 75,
+          "aqi": 74,
           "lower": 63,
           "upper": 85,
           "category": "Moderate"
@@ -10522,14 +10522,14 @@
         },
         {
           "datetime": "2026-12-08T03:00:00",
-          "aqi": 71,
+          "aqi": 70,
           "lower": 55,
           "upper": 88,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T04:00:00",
-          "aqi": 81,
+          "aqi": 80,
           "lower": 65,
           "upper": 98,
           "category": "Moderate"
@@ -10537,7 +10537,7 @@
         {
           "datetime": "2026-12-08T05:00:00",
           "aqi": 80,
-          "lower": 65,
+          "lower": 64,
           "upper": 98,
           "category": "Moderate"
         },
@@ -10550,16 +10550,16 @@
         },
         {
           "datetime": "2026-12-08T07:00:00",
-          "aqi": 76,
-          "lower": 61,
-          "upper": 94,
+          "aqi": 75,
+          "lower": 59,
+          "upper": 92,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T08:00:00",
-          "aqi": 76,
+          "aqi": 77,
           "lower": 61,
-          "upper": 94,
+          "upper": 95,
           "category": "Moderate"
         },
         {
@@ -10573,42 +10573,42 @@
           "datetime": "2026-12-08T10:00:00",
           "aqi": 77,
           "lower": 61,
-          "upper": 94,
+          "upper": 95,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T11:00:00",
           "aqi": 75,
-          "lower": 52,
+          "lower": 51,
           "upper": 102,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T12:00:00",
-          "aqi": 79,
-          "lower": 55,
-          "upper": 106,
+          "aqi": 75,
+          "lower": 51,
+          "upper": 101,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T13:00:00",
           "aqi": 71,
-          "lower": 48,
-          "upper": 98,
+          "lower": 47,
+          "upper": 97,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T14:00:00",
-          "aqi": 76,
-          "lower": 52,
-          "upper": 102,
+          "aqi": 75,
+          "lower": 51,
+          "upper": 101,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T15:00:00",
           "aqi": 75,
           "lower": 51,
-          "upper": 102,
+          "upper": 101,
           "category": "Moderate"
         },
         {
@@ -10620,16 +10620,16 @@
         },
         {
           "datetime": "2026-12-08T17:00:00",
-          "aqi": 98,
-          "lower": 74,
+          "aqi": 99,
+          "lower": 75,
           "upper": 125,
           "category": "Moderate"
         },
         {
           "datetime": "2026-12-08T18:00:00",
-          "aqi": 99,
-          "lower": 76,
-          "upper": 126,
+          "aqi": 98,
+          "lower": 75,
+          "upper": 125,
           "category": "Moderate"
         },
         {
@@ -10959,14 +10959,14 @@
         {
           "date": "2026-12-07",
           "aqi": 75,
-          "lower": 66,
+          "lower": 65,
           "upper": 83,
           "category": "Moderate"
         },
         {
           "date": "2026-12-08",
           "aqi": 81,
-          "lower": 62,
+          "lower": 61,
           "upper": 103,
           "category": "Moderate"
         },
