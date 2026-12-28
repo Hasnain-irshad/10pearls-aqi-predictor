@@ -4,7 +4,7 @@
 **Internship:** 10Pearls Data Science Internship
 **Repository:** https://github.com/Hasnain-irshad/10pearls-aqi-predictor
 **Live dashboard:** https://www.10pearlsaqi.me
-**Backend API:** https://aqi-backend-production-5af4.up.railway.app
+**Backend API:** https://aqi-backend-qrpg.onrender.com
 **Scope:** 22 Pakistani cities, 72-hour AQI forecasting, automated MLOps
 
 This guide is a speaking document, not a script to memorize word for word. Use the
@@ -610,5 +610,5 @@ python -m aqi.pipelines.training_pipeline
 
 - GitHub: https://github.com/Hasnain-irshad/10pearls-aqi-predictor
 - Dashboard: https://www.10pearlsaqi.me
-- API health: https://aqi-backend-production-5af4.up.railway.app/api/health
+- API health: https://aqi-backend-qrpg.onrender.com/api/health
 - Report: `Thesis/Pearls_AQI_Predictor_Project_Report.pdf`

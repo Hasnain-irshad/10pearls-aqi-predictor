@@ -23,7 +23,7 @@ to a **self-operating ML product** with real MLOps discipline.
 
 **Live:**
 - Frontend (Vercel): https://www.10pearlsaqi.me
-- Backend API (Railway): https://aqi-backend-production-5af4.up.railway.app
+- Backend API (Render): https://aqi-backend-qrpg.onrender.com
 
 ---
 
@@ -425,7 +425,7 @@ XGBoost (Extreme Gradient Boosting) · US EPA AQI (the AQI standard used).
 - Schedules: feature **hourly** (`5 * * * *`), training **daily** (`30 2 * * *`)
 - Registry model: **`aqi_global_forecaster`**; feature group **`aqi_features` v2**
 - Live: frontend `www.10pearlsaqi.me`, backend
-  `aqi-backend-production-5af4.up.railway.app`
+  `aqi-backend-qrpg.onrender.com`
 
 ---
 

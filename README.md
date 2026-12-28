@@ -9,7 +9,7 @@
   <a href="https://10pearlsaqi.me"><b>🔗 Live Dashboard</b></a> ·
   <a href="Thesis/Pearls_AQI_Predictor_Project_Report.pdf"><b>📄 Project Report (PDF, 132 pp)</b></a> ·
   <a href="notebooks/eda.ipynb"><b>📊 EDA Notebook</b></a> ·
-  <a href="https://aqi-backend-production-5af4.up.railway.app/api/health"><b>⚙️ API</b></a>
+  <a href="https://aqi-backend-qrpg.onrender.com/api/health"><b>⚙️ API</b></a>
 </p>
 
 The dashboard is a **React (Vite)** single-page app, not Streamlit. It was upgraded from
@@ -32,7 +32,7 @@ prediction-interval charts.
 | | |
 |---|---|
 | **Dashboard** | **https://10pearlsaqi.me** |
-| **Backend API** | https://aqi-backend-production-5af4.up.railway.app |
+| **Backend API** | https://aqi-backend-qrpg.onrender.com |
 | **GitHub repository** | https://github.com/Hasnain-irshad/10pearls-aqi-predictor |
 | **Project report** | [`Thesis/Pearls_AQI_Predictor_Project_Report.pdf`](Thesis/Pearls_AQI_Predictor_Project_Report.pdf) — 132 pages, 36 figures, 23 tables |
 | **EDA notebook** | [`notebooks/eda.ipynb`](notebooks/eda.ipynb) — executed, with outputs |
