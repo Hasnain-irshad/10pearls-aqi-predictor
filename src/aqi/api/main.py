@@ -16,6 +16,9 @@ from aqi.config import CITIES, MODELS_DIR, PROCESSED_DIR, Location
 from aqi.data import published
 from aqi.data.aqi import AQI_CATEGORIES
 from aqi.pipelines.inference import PREDICTIONS_PATH, forecast_city
+from aqi.utils.logging import get_logger
+
+logger = get_logger("api")
 
 # The four documents the pipelines publish, as (repository path, bundled path).
 # Reads go to the repository first so the API is as current as the last
@@ -265,8 +268,13 @@ def chat(req: ChatRequest):
 
     try:
         return answer(req.question, req.history)
-    except Exception as exc:  # surface a clean message to the UI
-        raise HTTPException(status_code=502, detail=f"Advisor error: {exc}")
+    except Exception as exc:
+        # Log the cause; provider errors can carry internals visitors should not see.
+        logger.warning("advisor failed: %s: %s", type(exc).__name__, exc)
+        raise HTTPException(
+            status_code=502,
+            detail="The advisor is busy right now. Please try again in a minute.",
+        )
 
 
 @app.get("/api/advisor")

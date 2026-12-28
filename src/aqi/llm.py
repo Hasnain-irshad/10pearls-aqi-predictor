@@ -10,7 +10,7 @@ Three providers are implemented, all over plain HTTPS with ``requests``:
 ======  ==================================  ==========================
 Name    Environment variable                Default model
 ======  ==================================  ==========================
-gemini  GEMINI_API_KEY / GOOGLE_API_KEY     gemini-3.6-flash
+gemini  GEMINI_API_KEY / GOOGLE_API_KEY     gemini-3.1-flash-lite
 groq    GROQ_API_KEY                        llama-3.3-70b-versatile
 claude  ANTHROPIC_API_KEY                   claude-sonnet-4-5
 ======  ==================================  ==========================
@@ -36,7 +36,7 @@ from aqi.utils.logging import get_logger
 
 logger = get_logger("llm")
 
-REQUEST_TIMEOUT = float(os.getenv("AQI_ADVISOR_TIMEOUT", "60"))
+REQUEST_TIMEOUT = float(os.getenv("AQI_ADVISOR_TIMEOUT", "20"))
 MAX_TOKENS = int(os.getenv("AQI_ADVISOR_MAX_TOKENS", "1024"))
 
 # Free tiers first: the advisor should work without a paid account.
@@ -60,10 +60,15 @@ class Turn:
     tool_calls: list[ToolCall] = field(default_factory=list)
     stop_reason: str = ""
     raw: Any = None
+    model: str = ""      # the model that actually answered, if the provider switched
 
 
 class ProviderError(RuntimeError):
     """A provider was asked to answer and could not."""
+
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 # --------------------------------------------------------------------------- #
@@ -127,20 +132,26 @@ class _Provider:
 class Gemini(_Provider):
     name = "gemini"
     env_keys = ("GEMINI_API_KEY", "GOOGLE_API_KEY")
-    default_model = "gemini-3.6-flash"
+    # The lite models answer in seconds; the full flash model can take most of
+    # a minute under load and allows very few free requests per day.
+    default_model = "gemini-3.1-flash-lite"
+    # Tried in order when a model is overloaded, out of quota or unresponsive.
+    # Free-tier quotas are counted per model, so switching also helps with 429s.
+    fallback_models = ("gemini-3.5-flash-lite", "gemini-3.6-flash")
     base_url = "https://generativelanguage.googleapis.com/v1beta/models"
 
     # Google retires model ids and names the replacement in the 404 body, e.g.
     # "This model models/gemini-2.0-flash is no longer available. Please update
     #  your code to use models/gemini-3.6-flash". Rather than hard-fail on a
     # rotation, learn the substitution once and carry on.
+    _RETRYABLE = frozenset({429, 500, 502, 503, 504})
     _REPLACEMENT = re.compile(r"use\s+models/([A-Za-z0-9._-]+)")
 
     def list_models(self) -> list[str]:
         import requests
 
-        r = requests.get(self.base_url, params={"key": self.api_key(), "pageSize": 200},
-                         timeout=REQUEST_TIMEOUT)
+        r = requests.get(self.base_url, params={"pageSize": 200},
+                         headers=self._headers(), timeout=REQUEST_TIMEOUT)
         if r.status_code >= 400:
             raise ProviderError(f"Gemini returned {r.status_code}: {r.text[:300]}")
         out = []
@@ -148,6 +159,11 @@ class Gemini(_Provider):
             if "generateContent" in (m.get("supportedGenerationMethods") or ["generateContent"]):
                 out.append(m.get("name", "").removeprefix("models/"))
         return sorted(n for n in out if n)
+
+    def _headers(self) -> dict:
+        # A header, never a query parameter: requests puts the full URL in its
+        # exception messages, which would expose the key.
+        return {"x-goog-api-key": self.api_key() or ""}
 
     def _declarations(self, tools: list[dict]) -> list[dict]:
         decls = []
@@ -174,6 +190,27 @@ class Gemini(_Provider):
     def request(self, messages, tools, system, model):
         import requests
 
+        candidates = [model] + [m for m in self.fallback_models
+                                if m != self.effective_model(model)]
+        for i, name in enumerate(candidates):
+            last = i == len(candidates) - 1
+            try:
+                return self._request_model(messages, tools, system, name)
+            except requests.RequestException as exc:
+                if last:
+                    raise ProviderError(
+                        f"Gemini could not be reached ({type(exc).__name__}).") from exc
+                reason = type(exc).__name__
+            except ProviderError as exc:
+                if last or exc.status not in self._RETRYABLE:
+                    raise
+                reason = f"HTTP {exc.status}"
+            logger.warning("Gemini model %s unavailable (%s); trying %s.",
+                           name, reason, candidates[i + 1])
+
+    def _request_model(self, messages, tools, system, model):
+        import requests
+
         body = {
             "contents": messages,
             "systemInstruction": {"parts": [{"text": system}]},
@@ -184,7 +221,7 @@ class Gemini(_Provider):
 
         wanted = self.effective_model(model)
         r = requests.post(f"{self.base_url}/{wanted}:generateContent",
-                          params={"key": self.api_key()}, json=body,
+                          headers=self._headers(), json=body,
                           timeout=REQUEST_TIMEOUT)
 
         # A retired model id: adopt the replacement Google names and retry once.
@@ -196,11 +233,12 @@ class Gemini(_Provider):
                                wanted, replacement)
                 self._resolved[model] = replacement
                 r = requests.post(f"{self.base_url}/{replacement}:generateContent",
-                                  params={"key": self.api_key()}, json=body,
+                                  headers=self._headers(), json=body,
                                   timeout=REQUEST_TIMEOUT)
 
         if r.status_code >= 400:
-            raise ProviderError(f"Gemini returned {r.status_code}: {r.text[:300]}")
+            raise ProviderError(f"Gemini returned {r.status_code}: {r.text[:300]}",
+                                status=r.status_code)
         data = r.json()
 
         candidates = data.get("candidates") or []
@@ -217,7 +255,8 @@ class Gemini(_Provider):
             for p in parts if "functionCall" in p
         ]
         return Turn(text=text, tool_calls=calls,
-                    stop_reason=cand.get("finishReason", ""), raw=cand)
+                    stop_reason=cand.get("finishReason", ""), raw=cand,
+                    model=self.effective_model(model))
 
     def record_assistant(self, messages, turn):
         content = (turn.raw or {}).get("content")
@@ -451,6 +490,8 @@ def chat_with_tools(
 
     for _ in range(max_rounds):
         turn = provider.request(messages, tools, system, model)
+        # Stay on whichever model worked for the rest of this conversation.
+        model = turn.model or model
 
         if not turn.tool_calls:
             return {

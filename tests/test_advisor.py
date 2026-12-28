@@ -102,8 +102,9 @@ def test_gemini_tool_loop(capture, monkeypatch):
     # `additionalProperties` must be stripped for Gemini
     assert "additionalProperties" not in decls[1]["parameters"]
     assert decls[1]["parameters"]["properties"]["city"]["type"] == "string"
-    # the key travels as a query parameter, not a header
-    assert sent[0]["params"]["key"] == "test-key"
+    # the key travels as a header, so it can never appear in a URL or an error
+    assert sent[0]["headers"]["x-goog-api-key"] == "test-key"
+    assert not sent[0]["params"] and "test-key" not in sent[0]["url"]
 
     # the second request must carry the model turn and the function response
     second = sent[1]["json"]["contents"]
@@ -220,7 +221,7 @@ def test_explicit_provider_override_and_errors(monkeypatch):
 def test_model_override(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "x")
     monkeypatch.delenv("AQI_ADVISOR_MODEL", raising=False)
-    assert llm.model_for(Gemini()) == "gemini-3.6-flash"
+    assert llm.model_for(Gemini()) == "gemini-3.1-flash-lite"
     monkeypatch.setenv("AQI_ADVISOR_MODEL", "gemini-2.5-flash")
     assert llm.model_for(Gemini()) == "gemini-2.5-flash"
 
@@ -291,7 +292,57 @@ def test_gemini_404_without_a_suggestion_is_reported(capture, monkeypatch):
 
 def test_default_gemini_model_is_current(monkeypatch):
     monkeypatch.delenv("AQI_ADVISOR_MODEL", raising=False)
-    assert Gemini().default_model == "gemini-3.6-flash"
+    assert Gemini().default_model == "gemini-3.1-flash-lite"
+
+
+# ------------------------------------------------------------ model fallback
+GEMINI_OK = {"candidates": [{"content": {"role": "model", "parts": [
+    {"text": "ok"}]}, "finishReason": "STOP"}]}
+
+
+def _ask_gemini(monkeypatch, outcomes):
+    """Run one question; each outcome is a response to return or an error to raise."""
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.delenv("AQI_ADVISOR_MODEL", raising=False)
+    urls, queue = [], list(outcomes)
+
+    def fake_post(url, **kwargs):
+        urls.append(url)
+        item = queue.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    return urls, lambda: chat_with_tools("q", None, system="S", tools=TOOLS,
+                                         run_tool=lambda *a: {}, provider=Gemini())
+
+
+@pytest.mark.parametrize("failure", [
+    FakeResponse({"error": "high demand"}, status_code=503),
+    FakeResponse({"error": "quota"}, status_code=429),
+    requests.exceptions.ReadTimeout("slow"),
+])
+def test_gemini_falls_back_when_a_model_is_unavailable(monkeypatch, failure):
+    urls, ask = _ask_gemini(monkeypatch, [failure, FakeResponse(GEMINI_OK)])
+    result = ask()
+    assert result["answer"] == "ok"
+    assert result["model"] == "gemini-3.5-flash-lite"
+    assert "gemini-3.1-flash-lite:" in urls[0] and "gemini-3.5-flash-lite:" in urls[1]
+
+
+def test_gemini_does_not_fall_back_on_a_bad_key(monkeypatch):
+    urls, ask = _ask_gemini(monkeypatch, [FakeResponse({"error": "denied"}, status_code=403)])
+    with pytest.raises(ProviderError, match="403"):
+        ask()
+    assert len(urls) == 1
+
+
+def test_gemini_reports_when_every_model_is_unreachable(monkeypatch):
+    urls, ask = _ask_gemini(monkeypatch, [requests.exceptions.ReadTimeout("slow")] * 3)
+    with pytest.raises(ProviderError, match="could not be reached"):
+        ask()
+    assert len(urls) == 3
 
 
 def test_list_models(monkeypatch):

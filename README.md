@@ -268,7 +268,7 @@ invents a number. The provider is pluggable:
 
 | Provider | Environment variable | Default model | Cost |
 |---|---|---|---|
-| **Gemini** | `GEMINI_API_KEY` | `gemini-3.6-flash` | free — [get a key](https://aistudio.google.com/apikey) |
+| **Gemini** | `GEMINI_API_KEY` | `gemini-3.1-flash-lite` | free — [get a key](https://aistudio.google.com/apikey) |
 | **Groq** | `GROQ_API_KEY` | `llama-3.3-70b-versatile` | free — [get a key](https://console.groq.com/keys) |
 | Claude | `ANTHROPIC_API_KEY` | `claude-sonnet-4-5` | paid |
 
